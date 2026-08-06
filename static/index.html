@@ -156,9 +156,7 @@
             }
 
             const response = await fetch(
-                `http://localhost:8000/register?email=${email}&password=${password}`,
-                { method: "POST" }
-            );
+                `https://gps-tracker-backend-1.onrender.com/register?email=${email}&password=${password}`);
             const data = await response.json();
 
             if (response.ok) {
@@ -179,7 +177,7 @@
             }
 
             const response = await fetch(
-                `http://localhost:8000/login?email=${email}&password=${password}`,
+                `https://gps-tracker-backend-1.onrender.com/login?email=${email}&password=${password}`,
                 { method: "POST" }
             );
             const data = await response.json();
@@ -223,7 +221,7 @@
             }
 
             const response = await fetch(
-                `http://localhost:8000/location?device_id=${deviceId}`,
+                `https://gps-tracker-backend-1.onrender.com/location?device_id=${deviceId}`,
                 { headers: { "token": token } }
             );
             const data = await response.json();
@@ -274,7 +272,7 @@
             if (!confirmed) return;
 
             const response = await fetch(
-                `http://localhost:8000/wipe?device_id=${deviceId}`,
+                `https://gps-tracker-backend-1.onrender.com/wipe?device_id=${deviceId}`,
                 {
                     method: "POST",
                     headers: { "token": token }
