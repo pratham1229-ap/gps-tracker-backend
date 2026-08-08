@@ -70,10 +70,6 @@
             display: none;
         }
         #mainDashboard { display: none; }
-        #userEmail {
-            color: #00d4ff;
-            float: right;
-        }
     </style>
 </head>
 <body>
@@ -81,7 +77,6 @@
     <!-- LOGIN PAGE -->
     <div id="loginPage">
         <h1>🛰️ GPS Tracker</h1>
-
         <div class="card">
             <h2>Login</h2>
             <input type="email" id="loginEmail"
@@ -98,35 +93,33 @@
         </div>
     </div>
 
-    <!-- MAIN DASHBOARD (shown after login) -->
+    <!-- MAIN DASHBOARD -->
     <div id="mainDashboard">
-        <h1>🛰️ GPS Tracker Dashboard
-            <span id="userEmail"></span>
-        </h1>
-
-        <button class="btn-red" onclick="logout()"
+        <h1>🛰️ GPS Tracker Dashboard</h1>
+        <button class="btn-red" 
+                onclick="logout()"
                 style="float:right">
             Logout
         </button>
 
-        <!-- Track Device -->
         <div class="card">
             <h2>Track Device</h2>
             <input type="text" id="deviceInput"
                    placeholder="Enter Device ID">
-            <button class="btn-blue" onclick="getLocation()">
+            <button class="btn-blue" 
+                    onclick="getLocation()">
                 Get Location
             </button>
             <div id="result" class="msg"></div>
             <div id="map"></div>
         </div>
 
-        <!-- Remote Wipe -->
         <div class="card">
             <h2>🔴 Remote Wipe</h2>
             <input type="text" id="wipeInput"
                    placeholder="Enter Device ID">
-            <button class="btn-red" onclick="triggerWipe()">
+            <button class="btn-red" 
+                    onclick="triggerWipe()">
                 WIPE DEVICE
             </button>
             <div id="wipeResult" class="msg"></div>
@@ -137,31 +130,29 @@
     </script>
 
     <script>
+        // ← YOUR LIVE URL HERE
+        const BASE_URL = "http://gps-tracker-backend-1.onrender.com";
+
         let token = localStorage.getItem("token");
         let map = null;
         let marker = null;
 
-        // Check if already logged in
-        if (token) {
-            showDashboard();
-        }
+        if (token) { showDashboard(); }
 
         async function register() {
             const email = document.getElementById("loginEmail").value;
             const password = document.getElementById("loginPassword").value;
-
             if (!email || !password) {
                 showMsg("loginMsg", "Enter email and password");
                 return;
             }
-
             const response = await fetch(
-                `https://gps-tracker-backend-1.onrender.com/register?email=${email}&password=${password}`);
+                `${BASE_URL}/register?email=${email}&password=${password}`,
+                { method: "POST" }
+            );
             const data = await response.json();
-
             if (response.ok) {
-                showMsg("loginMsg", 
-                    "✅ Account created! Now login.");
+                showMsg("loginMsg", "✅ Account created! Now login.");
             } else {
                 showMsg("loginMsg", "❌ " + data.detail);
             }
@@ -170,18 +161,15 @@
         async function login() {
             const email = document.getElementById("loginEmail").value;
             const password = document.getElementById("loginPassword").value;
-
             if (!email || !password) {
                 showMsg("loginMsg", "Enter email and password");
                 return;
             }
-
             const response = await fetch(
-                `https://gps-tracker-backend-1.onrender.com/login?email=${email}&password=${password}`,
+                `${BASE_URL}/login?email=${email}&password=${password}`,
                 { method: "POST" }
             );
             const data = await response.json();
-
             if (response.ok) {
                 localStorage.setItem("token", data.token);
                 localStorage.setItem("email", data.email);
@@ -203,8 +191,6 @@
         function showDashboard() {
             document.getElementById("loginPage").style.display = "none";
             document.getElementById("mainDashboard").style.display = "block";
-            document.getElementById("userEmail").innerText =
-                localStorage.getItem("email");
         }
 
         function showMsg(id, text) {
@@ -215,21 +201,15 @@
 
         async function getLocation() {
             const deviceId = document.getElementById("deviceInput").value;
-            if (!deviceId) {
-                alert("Enter a device ID");
-                return;
-            }
-
+            if (!deviceId) { alert("Enter a device ID"); return; }
             const response = await fetch(
-                `https://gps-tracker-backend-1.onrender.com/location?device_id=${deviceId}`,
+                `${BASE_URL}/location?device_id=${deviceId}`,
                 { headers: { "token": token } }
             );
             const data = await response.json();
-
             const resultDiv = document.getElementById("result");
             const mapDiv = document.getElementById("map");
             resultDiv.style.display = "block";
-
             if (data.latitude) {
                 resultDiv.innerHTML = `
                     <p>Device: <strong>${deviceId}</strong></p>
@@ -238,7 +218,6 @@
                     <p>Last seen: <strong>${data.timestamp}</strong></p>
                 `;
                 mapDiv.style.display = "block";
-
                 if (!map) {
                     map = L.map("map").setView(
                         [data.latitude, data.longitude], 15
@@ -261,22 +240,14 @@
 
         async function triggerWipe() {
             const deviceId = document.getElementById("wipeInput").value;
-            if (!deviceId) {
-                alert("Enter a device ID");
-                return;
-            }
-
+            if (!deviceId) { alert("Enter a device ID"); return; }
             const confirmed = confirm(
                 `⚠️ Wipe ${deviceId}? Cannot be undone.`
             );
             if (!confirmed) return;
-
             const response = await fetch(
-                `https://gps-tracker-backend-1.onrender.com/wipe?device_id=${deviceId}`,
-                {
-                    method: "POST",
-                    headers: { "token": token }
-                }
+                `${BASE_URL}/wipe?device_id=${deviceId}`,
+                { method: "POST", headers: { "token": token } }
             );
             const data = await response.json();
             showMsg("wipeResult", "✅ " + data.message);
