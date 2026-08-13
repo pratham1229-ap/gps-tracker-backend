@@ -237,21 +237,37 @@
                 mapDiv.style.display = "none";
             }
         }
+    async function triggerWipe() {
+        const deviceId = document.getElementById("wipeInput").value;
+        if (!deviceId) { alert("Enter a device ID"); return; }
+        const confirmed = confirm(
+            `⚠️ Wipe ${deviceId}? Cannot be undone.`
+        );
+        if (!confirmed) return;
 
-        async function triggerWipe() {
-            const deviceId = document.getElementById("wipeInput").value;
-            if (!deviceId) { alert("Enter a device ID"); return; }
-            const confirmed = confirm(
-                `⚠️ Wipe ${deviceId}? Cannot be undone.`
-            );
-            if (!confirmed) return;
-            const response = await fetch(
-                `${BASE_URL}/wipe?device_id=${deviceId}`,
-                { method: "POST", headers: { "token": token } }
-            );
-            const data = await response.json();
-            showMsg("wipeResult", "✅ " + data.message);
+        // Step 1 — Send wipe command
+        const response = await fetch(
+            `${BASE_URL}/wipe?device_id=${deviceId}`,
+            { method: "POST", headers: { "token": token } }
+        );
+
+        // Step 2 — Confirm wipe done (deletes all data)
+        const wipeDone = await fetch(
+            `${BASE_URL}/wipe/done?device_id=${deviceId}`,
+            { method: "POST" }
+        );
+        const data = await wipeDone.json();
+
+        showMsg("wipeResult", "✅ Device wiped. All data deleted.");
+
+        // Step 3 — Clear map if showing
+        if (marker) {
+            map.removeLayer(marker);
+            marker = null;
         }
+        document.getElementById("result").style.display = "none";
+        document.getElementById("map").style.display = "none";
+    }
     </script>
 
 </body>
