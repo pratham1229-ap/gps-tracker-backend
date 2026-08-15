@@ -24,6 +24,36 @@ DATABASE_URL = os.getenv(
 )
 engine = create_engine(DATABASE_URL)
 
+def create_tables():
+    with engine.connect() as conn:
+        conn.execute(text("""
+            CREATE TABLE IF NOT EXISTS users (
+                id SERIAL PRIMARY KEY,
+                email VARCHAR(100) UNIQUE,
+                password VARCHAR(200),
+                created_on TIMESTAMP
+            )
+        """))
+        conn.execute(text("""
+            CREATE TABLE IF NOT EXISTS locations (
+                device_id VARCHAR(50),
+                latitude FLOAT,
+                longitude FLOAT,
+                timestamp TIMESTAMP
+            )
+        """))
+        conn.execute(text("""
+            CREATE TABLE IF NOT EXISTS devices (
+                device_id VARCHAR(50),
+                owner_email VARCHAR(100),
+                created_on DATE
+            )
+        """))
+        conn.commit()
+        print("Tables created successfully")
+
+create_tables()
+
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 @app.get("/dashboard")
