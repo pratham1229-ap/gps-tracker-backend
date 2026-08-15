@@ -15,8 +15,7 @@ DATABASE_URL = os.getenv(
 )
 engine = create_engine(DATABASE_URL)
 
-app.mount("/static", StaticFiles(directory="static"),
-          name="static")
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 @app.get("/dashboard")
 def dashboard():
@@ -26,23 +25,19 @@ def dashboard():
 def home():
     return {"message": "GPS Tracker is alive"}
 
+# ── REGISTER ──────────────────────────────────────
 @app.post("/register")
 def register(email: str, password: str):
     with engine.connect() as conn:
         existing = conn.execute(text("""
-            SELECT email FROM users
-            WHERE email = :email
+            SELECT email FROM users WHERE email = :email
         """), {"email": email}).fetchone()
         if existing:
-            raise HTTPException(
-                status_code=400,
-                detail="Email already registered"
-            )
+            raise HTTPException(status_code=400,
+                detail="Email already registered")
         conn.execute(text("""
-            INSERT INTO users 
-            (email, password, created_on)
-            VALUES 
-            (:email, :password, :created_on)
+            INSERT INTO users (email, password, created_on)
+            VALUES (:email, :password, :created_on)
         """), {
             "email": email,
             "password": hash_password(password),
@@ -51,6 +46,7 @@ def register(email: str, password: str):
         conn.commit()
     return {"message": "Account created successfully"}
 
+# ── LOGIN ─────────────────────────────────────────
 @app.post("/login")
 def login(email: str, password: str):
     with engine.connect() as conn:
@@ -59,36 +55,27 @@ def login(email: str, password: str):
             WHERE email = :email
         """), {"email": email}).fetchone()
         if not user:
-            raise HTTPException(
-                status_code=400,
-                detail="Email not found"
-            )
+            raise HTTPException(status_code=400,
+                detail="Email not found")
         if not verify_password(password, user[1]):
-            raise HTTPException(
-                status_code=400,
-                detail="Wrong password"
-            )
+            raise HTTPException(status_code=400,
+                detail="Wrong password")
     token = create_token(email)
     return {"token": token, "email": email}
 
+# ── LOCATION ──────────────────────────────────────
 @app.post("/location")
-def save_location(device_id: str,
-                  latitude: float,
-                  longitude: float,
-                  token: str = Header(None)):
+def save_location(device_id: str, latitude: float,
+                  longitude: float, token: str = Header(None)):
     email = decode_token(token)
     if not email:
-        raise HTTPException(
-            status_code=401,
-            detail="Please login first"
-        )
+        raise HTTPException(status_code=401,
+            detail="Please login first")
     with engine.connect() as conn:
         conn.execute(text("""
             INSERT INTO locations
             (device_id, latitude, longitude, timestamp)
-            VALUES
-            (:device_id, :latitude, 
-             :longitude, :timestamp)
+            VALUES (:device_id, :latitude, :longitude, :timestamp)
         """), {
             "device_id": device_id,
             "latitude": latitude,
@@ -96,46 +83,35 @@ def save_location(device_id: str,
             "timestamp": datetime.now()
         })
         conn.commit()
-    return {"message": "Location saved",
-            "device": device_id}
+    return {"message": "Location saved", "device": device_id}
 
 @app.get("/location")
-def get_location(device_id: str,
-                 token: str = Header(None)):
+def get_location(device_id: str, token: str = Header(None)):
     email = decode_token(token)
     if not email:
-        raise HTTPException(
-            status_code=401,
-            detail="Please login first"
-        )
+        raise HTTPException(status_code=401,
+            detail="Please login first")
     with engine.connect() as conn:
         result = conn.execute(text("""
             SELECT latitude, longitude, timestamp
             FROM locations
             WHERE device_id = :device_id
-            ORDER BY timestamp DESC
-            LIMIT 1
+            ORDER BY timestamp DESC LIMIT 1
         """), {"device_id": device_id})
         row = result.fetchone()
     if row:
-        return {
-            "latitude": row[0],
-            "longitude": row[1],
-            "timestamp": row[2]
-        }
+        return {"latitude": row[0], "longitude": row[1],
+                "timestamp": row[2]}
     return {"message": "Device not found"}
 
+# ── WIPE ──────────────────────────────────────────
 @app.post("/wipe")
-def trigger_wipe(device_id: str,
-                 token: str = Header(None)):
+def trigger_wipe(device_id: str, token: str = Header(None)):
     email = decode_token(token)
     if not email:
-        raise HTTPException(
-            status_code=401,
-            detail="Please login first"
-        )
-    return {"message": "Wipe command sent",
-            "device": device_id}
+        raise HTTPException(status_code=401,
+            detail="Please login first")
+    return {"message": "Wipe command sent", "device": device_id}
 
 @app.get("/wipe/check")
 def check_wipe(device_id: str):
@@ -145,8 +121,7 @@ def check_wipe(device_id: str):
 def wipe_done(device_id: str):
     with engine.connect() as conn:
         conn.execute(text("""
-            DELETE FROM locations
-            WHERE device_id = :device_id
+            DELETE FROM locations WHERE device_id = :device_id
         """), {"device_id": device_id})
         conn.commit()
     return {"message": "Device wiped successfully"}

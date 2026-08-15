@@ -5,70 +5,28 @@
     <link rel="stylesheet"
           href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #1a1a2e;
-            color: white;
-            padding: 20px;
-            margin: 0;
-        }
+        body { font-family: Arial, sans-serif;
+               background-color: #1a1a2e; color: white;
+               padding: 20px; margin: 0; }
         h1 { color: #00d4ff; text-align: center; }
-        .card {
-            background-color: #16213e;
-            padding: 20px;
-            border-radius: 10px;
-            margin: 20px 0;
-        }
-        input {
-            padding: 10px;
-            width: 280px;
-            border-radius: 5px;
-            border: none;
-            margin: 5px;
-        }
-        .btn-blue {
-            padding: 10px 20px;
-            background-color: #00d4ff;
-            color: black;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
-            margin: 5px;
-        }
-        .btn-red {
-            padding: 10px 20px;
-            background-color: #ff4444;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
-            margin: 5px;
-        }
-        .btn-green {
-            padding: 10px 20px;
-            background-color: #00cc66;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
-            margin: 5px;
-        }
-        #map {
-            height: 400px;
-            border-radius: 10px;
-            margin-top: 15px;
-            display: none;
-        }
-        .msg {
-            margin-top: 10px;
-            padding: 10px;
-            background-color: #0f3460;
-            border-radius: 5px;
-            display: none;
-        }
+        .card { background-color: #16213e; padding: 20px;
+                border-radius: 10px; margin: 20px 0; }
+        input { padding: 10px; width: 280px;
+                border-radius: 5px; border: none; margin: 5px; }
+        .btn-blue { padding: 10px 20px; background-color: #00d4ff;
+                    color: black; border: none; border-radius: 5px;
+                    cursor: pointer; font-weight: bold; margin: 5px; }
+        .btn-red { padding: 10px 20px; background-color: #ff4444;
+                   color: white; border: none; border-radius: 5px;
+                   cursor: pointer; font-weight: bold; margin: 5px; }
+        .btn-green { padding: 10px 20px; background-color: #00cc66;
+                     color: white; border: none; border-radius: 5px;
+                     cursor: pointer; font-weight: bold; margin: 5px; }
+        #map { height: 400px; border-radius: 10px;
+               margin-top: 15px; display: none; }
+        .msg { margin-top: 10px; padding: 10px;
+               background-color: #0f3460;
+               border-radius: 5px; display: none; }
         #mainDashboard { display: none; }
     </style>
 </head>
@@ -76,52 +34,41 @@
 
     <!-- LOGIN PAGE -->
     <div id="loginPage">
-        <h1>🛰️ GPS Tracker</h1>
+        <h1>GPS Tracker</h1>
         <div class="card">
             <h2>Login</h2>
             <input type="email" id="loginEmail"
                    placeholder="Email"><br>
             <input type="password" id="loginPassword"
                    placeholder="Password"><br>
-            <button class="btn-blue" onclick="login()">
-                Login
-            </button>
-            <button class="btn-green" onclick="register()">
-                Register
-            </button>
+            <button class="btn-blue" onclick="login()">Login</button>
+            <button class="btn-green" onclick="register()">Register</button>
             <div id="loginMsg" class="msg"></div>
         </div>
     </div>
 
     <!-- MAIN DASHBOARD -->
     <div id="mainDashboard">
-        <h1>🛰️ GPS Tracker Dashboard</h1>
-        <button class="btn-red" 
-                onclick="logout()"
-                style="float:right">
-            Logout
-        </button>
+        <h1>GPS Tracker Dashboard</h1>
+        <button class="btn-red" onclick="logout()"
+                style="float:right">Logout</button>
 
         <div class="card">
             <h2>Track Device</h2>
             <input type="text" id="deviceInput"
                    placeholder="Enter Device ID">
-            <button class="btn-blue" 
-                    onclick="getLocation()">
-                Get Location
-            </button>
+            <button class="btn-blue" onclick="getLocation()">
+                Get Location</button>
             <div id="result" class="msg"></div>
             <div id="map"></div>
         </div>
 
         <div class="card">
-            <h2>🔴 Remote Wipe</h2>
+            <h2>Remote Wipe</h2>
             <input type="text" id="wipeInput"
                    placeholder="Enter Device ID">
-            <button class="btn-red" 
-                    onclick="triggerWipe()">
-                WIPE DEVICE
-            </button>
+            <button class="btn-red" onclick="triggerWipe()">
+                WIPE DEVICE</button>
             <div id="wipeResult" class="msg"></div>
         </div>
     </div>
@@ -130,8 +77,10 @@
     </script>
 
     <script>
-        // ← YOUR LIVE URL HERE
-        const BASE_URL = "http://gps-tracker-backend-1.onrender.com";
+        // CHANGE THIS LINE BASED ON WHERE YOU RUN
+        // Laptop:  const BASE_URL = "http://localhost:8000"
+        // Render:  const BASE_URL = "https://gps-tracker-backend-1.onrender.com"
+        const BASE_URL = "http://localhost:8000";
 
         let token = localStorage.getItem("token");
         let map = null;
@@ -152,9 +101,9 @@
             );
             const data = await response.json();
             if (response.ok) {
-                showMsg("loginMsg", "✅ Account created! Now login.");
+                showMsg("loginMsg", "Account created! Now login.");
             } else {
-                showMsg("loginMsg", "❌ " + data.detail);
+                showMsg("loginMsg", "Error: " + data.detail);
             }
         }
 
@@ -176,7 +125,7 @@
                 token = data.token;
                 showDashboard();
             } else {
-                showMsg("loginMsg", "❌ " + data.detail);
+                showMsg("loginMsg", "Error: " + data.detail);
             }
         }
 
@@ -220,8 +169,7 @@
                 mapDiv.style.display = "block";
                 if (!map) {
                     map = L.map("map").setView(
-                        [data.latitude, data.longitude], 15
-                    );
+                        [data.latitude, data.longitude], 15);
                     L.tileLayer(
                         "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                     ).addTo(map);
@@ -233,42 +181,32 @@
                     .openPopup();
                 map.setView([data.latitude, data.longitude], 15);
             } else {
-                resultDiv.innerHTML = "<p>❌ Device not found</p>";
+                resultDiv.innerHTML = "<p>Device not found</p>";
                 mapDiv.style.display = "none";
             }
         }
-    async function triggerWipe() {
-        const deviceId = document.getElementById("wipeInput").value;
-        if (!deviceId) { alert("Enter a device ID"); return; }
-        const confirmed = confirm(
-            `⚠️ Wipe ${deviceId}? Cannot be undone.`
-        );
-        if (!confirmed) return;
 
-        // Step 1 — Send wipe command
-        const response = await fetch(
-            `${BASE_URL}/wipe?device_id=${deviceId}`,
-            { method: "POST", headers: { "token": token } }
-        );
-
-        // Step 2 — Confirm wipe done (deletes all data)
-        const wipeDone = await fetch(
-            `${BASE_URL}/wipe/done?device_id=${deviceId}`,
-            { method: "POST" }
-        );
-        const data = await wipeDone.json();
-
-        showMsg("wipeResult", "✅ Device wiped. All data deleted.");
-
-        // Step 3 — Clear map if showing
-        if (marker) {
-            map.removeLayer(marker);
-            marker = null;
+        async function triggerWipe() {
+            const deviceId = document.getElementById("wipeInput").value;
+            if (!deviceId) { alert("Enter a device ID"); return; }
+            const confirmed = confirm(
+                `Wipe ${deviceId}? Cannot be undone.`
+            );
+            if (!confirmed) return;
+            await fetch(
+                `${BASE_URL}/wipe?device_id=${deviceId}`,
+                { method: "POST", headers: { "token": token } }
+            );
+            const wipeDone = await fetch(
+                `${BASE_URL}/wipe/done?device_id=${deviceId}`,
+                { method: "POST" }
+            );
+            const data = await wipeDone.json();
+            showMsg("wipeResult", "Device wiped. All data deleted.");
+            if (marker) { map.removeLayer(marker); marker = null; }
+            document.getElementById("result").style.display = "none";
+            document.getElementById("map").style.display = "none";
         }
-        document.getElementById("result").style.display = "none";
-        document.getElementById("map").style.display = "none";
-    }
     </script>
-
 </body>
 </html>
